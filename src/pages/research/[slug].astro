@@ -1,0 +1,274 @@
+---
+import AuthorList from '../../components/AuthorList.astro';
+import BibtexBox from '../../components/BibtexBox.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { generateBibtex } from '../../lib/bibtex';
+import { loadPillars, loadSiteConfig } from '../../lib/data';
+import { getAllPublications } from '../../lib/publications';
+import {
+  COMPANION_LABELS,
+  getRelatedRecords,
+  isLeadRole,
+  ROLE_LABELS,
+  STATUS_LABELS,
+} from '../../lib/research';
+import { withBase } from '../../lib/urls';
+
+export async function getStaticPaths() {
+  const publications = await getAllPublications();
+  return publications.map((pub) => ({
+    params: { slug: pub.id },
+    props: { pub, allPublications: publications },
+  }));
+}
+
+const { pub, allPublications } = Astro.props;
+const site = loadSiteConfig();
+const pillars = loadPillars();
+const pillarById = new Map(pillars.map((p) => [p.id, p]));
+const related = getRelatedRecords(allPublications, pub.id);
+const bibtex = generateBibtex(pub);
+const lead = isLeadRole(pub.role);
+
+const paragraphs = pub.body
+  .split(/\r?\n\r?\n/)
+  .map((p) => p.trim())
+  .filter(Boolean);
+
+const scholarMeta = [
+  { name: 'citation_title', content: pub.title },
+  ...pub.authors.map((a) => ({ name: 'citation_author', content: a })),
+  ...(pub.year ? [{ name: 'citation_publication_date', content: String(pub.year) }] : []),
+  ...(pub.bibtex?.journal ? [{ name: 'citation_journal_title', content: pub.bibtex.journal }] : []),
+  ...(pub.links.doi
+    ? [{ name: 'citation_doi', content: pub.links.doi.replace(/^https?:\/\/doi\.org\//i, '') }]
+    : []),
+];
+
+const venueLine = [
+  pub.venue
+    ? pub.year && !pub.venue.includes(String(pub.year))
+      ? `${pub.venue} (${pub.year})`
+      : pub.venue
+    : pub.year
+      ? String(pub.year)
+      : '',
+  STATUS_LABELS[pub.status],
+  lead ? ROLE_LABELS[pub.role] : pub.role === 'consortium' ? 'Consortium' : '',
+].filter(Boolean);
+---
+
+<BaseLayout
+  title={`${pub.shortTitle} | ${site.name}`}
+  description={pub.takeaway}
+  currentPath="/research/"
+  metaTags={scholarMeta}
+>
+  <article class="section paper-page">
+    <div class="container">
+      <div class="paper-container stack-lg">
+      <nav class="small" aria-label="Breadcrumb">
+        <a href={withBase('/research/')}>All research</a>
+      </nav>
+
+      <header class="stack-sm">
+        <h1>{pub.title}</h1>
+        <AuthorList authors={pub.authors} authorNote={pub.authorNote} maxVisible={12} />
+        <p class="meta-line">
+          {venueLine.join(' · ')}
+          {pub.pillars.length > 0 && (
+            <>
+              {' · '}
+              {pub.pillars.map((pid, idx) => (
+                <>
+                  <a href={withBase(`/research/?pillar=${pid}`)}>
+                    {pillarById.get(pid)?.title ?? pid}
+                  </a>
+                  {idx < pub.pillars.length - 1 ? ', ' : ''}
+                </>
+              ))}
+            </>
+          )}
+        </p>
+
+        <div class="paper-action-row">
+          {
+            pub.links.doi && (
+              <a class="btn btn-primary" href={pub.links.doi} target="_blank" rel="noopener noreferrer">
+                Published version (DOI)
+              </a>
+            )
+          }
+          {
+            pub.links.ssrn && (
+              <a class="btn btn-primary" href={pub.links.ssrn} target="_blank" rel="noopener noreferrer">
+                Working paper (SSRN)
+              </a>
+            )
+          }
+          {
+            !pub.links.doi && !pub.links.ssrn && (
+              <a
+                class="btn"
+                href={`mailto:${site.email}?subject=${encodeURIComponent(`Draft request: ${pub.shortTitle}`)}`}
+              >
+                Request draft by email
+              </a>
+            )
+          }
+          {
+            pub.links.explorer && (
+              <a href={pub.links.explorer} target="_blank" rel="noopener noreferrer">
+                Interactive Data Explorer
+              </a>
+            )
+          }
+          {
+            pub.links.brief && (
+              <a href={pub.links.brief} target="_blank" rel="noopener noreferrer">
+                Policy Brief
+              </a>
+            )
+          }
+          {
+            pub.links.code && (
+              <a href={pub.links.code} target="_blank" rel="noopener noreferrer">
+                Code &amp; replication
+              </a>
+            )
+          }
+        </div>
+      </header>
+
+      <section class="finding-lead stack-xs" aria-labelledby="takeaway-heading">
+        <span class="eyebrow" id="takeaway-heading">Key Finding</span>
+        <p class="takeaway-text">{pub.takeaway}</p>
+        {
+          pub.models.length > 0 && (
+            <p class="small muted">Methods and models: {pub.models.join(', ')}</p>
+          )
+        }
+      </section>
+
+      {
+        paragraphs.length > 0 && (
+          <section class="stack-sm prose-block" aria-labelledby="summary-heading">
+            <h2 id="summary-heading">Overview</h2>
+            {paragraphs.map((para) => <p>{para}</p>)}
+          </section>
+        )
+      }
+
+      {
+        pub.companions.length > 0 && (
+          <section class="stack-sm" aria-labelledby="companions-heading">
+            <h2 id="companions-heading">Policy briefs, tools, and media</h2>
+            <div class="editorial-list">
+              {pub.companions.map((comp) => (
+                <div class="companion-row">
+                  <p class="companion-title">
+                    {comp.url ? (
+                      <a href={comp.url} target="_blank" rel="noopener noreferrer">
+                        {comp.title}
+                      </a>
+                    ) : (
+                      comp.title
+                    )}
+                  </p>
+                  <p class="meta-line">
+                    {COMPANION_LABELS[comp.kind] ?? comp.kind} · {comp.outlet} · {comp.date}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      <section aria-labelledby="cite-heading">
+        <h2 id="cite-heading">Citation</h2>
+        <BibtexBox bibtex={bibtex} slug={pub.id} />
+      </section>
+
+      {
+        related.length > 0 && (
+          <section class="stack-sm" aria-labelledby="related-heading">
+            <h2 id="related-heading">Related research</h2>
+            <div class="editorial-list">
+              {related.map((rel) => (
+                <div class="related-row">
+                  <p class="related-title">
+                    <a href={withBase(`/research/${rel.id}/`)}>{rel.title}</a>
+                  </p>
+                  <p class="meta-line">
+                    {rel.reason} · {STATUS_LABELS[rel.status]}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )
+      }
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .paper-container {
+    max-width: 78ch;
+  }
+
+  .paper-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .finding-lead {
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .takeaway-text {
+    font-size: var(--text-lg);
+    margin: 0;
+  }
+
+  .finding-lead p:last-child {
+    margin-bottom: 0;
+  }
+
+  .prose-block p {
+    max-width: var(--reading-max);
+  }
+
+  .companion-row,
+  .related-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .companion-title,
+  .related-title {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .companion-title a,
+  .related-title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .companion-title a:hover,
+  .related-title a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+</style>

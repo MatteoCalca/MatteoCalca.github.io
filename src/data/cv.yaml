@@ -1,0 +1,174 @@
+updated: November 2026
+
+appointments:
+  - institution: Politecnico di Milano
+    location: Milano, Italy
+    role: Postdoctoral Researcher
+    period: Nov. 2024 - present
+    details:
+      - Department of Management, Economics, and Industrial Engineering (DIG)
+  - institution: RFF-CMCC European Institute on Economics and the Environment
+    location: Milano, Italy
+    role: Visiting Researcher, Sustainable Earth Modelling Economics
+    period: Nov. 2021 - present
+    details:
+      - "Developed finance-related modules: cost of capital in WITCH and public finance in RICE50+"
+  - institution: Resources for the Future
+    location: Washington, D.C., USA
+    role: Visiting PhD Student
+    period: Sep. 2023 - Feb. 2024
+    details:
+      - Secondment funded by the Horizon 2020 MSCA-RISE programme GEOCEP
+
+education:
+  - institution: Politecnico di Milano
+    location: Milano, Italy
+    degree: PhD in Management, Economics, and Industrial Engineering
+    period: Nov. 2021 - Apr. 2025
+    details:
+      - "Thesis: Advances in Modelling Macro-Finance amid Climate Change: Adequacy and Examples"
+      - "Advisor: Prof. Massimo Tavoni | Opponent: Prof. Ottmar Edenhofer"
+  - institution: Bocconi University
+    location: Milano, Italy
+    degree: M.Sc. in Economic and Social Sciences
+    period: Sep. 2018 - Apr. 2021
+    details:
+      - "Thesis: Government in RICE50+: a Quantitative Exploration"
+      - "Advisor: Prof. Valentina Bosetti"
+  - institution: Bocconi University
+    location: Milano, Italy
+    degree: B.Sc. in International Economics and Finance
+    period: Sep. 2015 - Sep. 2018
+    details:
+      - Major in Economics; exchange semester at Waseda University, Tokyo, Japan (Mar. - Aug. 2018)
+
+grants:
+  - title: "Climate Risk in Italy: Scenarios, Costs, and Response Options"
+    funder: Deloitte Climate & Sustainability
+    role: Lead Researcher
+    period: "2026"
+    details:
+      - "Research contract (total value: EUR 40,000); first author of the final report"
+  - title: "NEWPATHWAYS: New pathways for equitable climate action"
+    funder: Horizon Europe
+    role: Researcher
+    period: Jan. 2025 - Jun. 2028
+    details:
+      - Designed the sovereign-debt approach of the work package on finance and equity, co-led by CMCC
+  - title: "PRISMA: Net-zero pathway research through integrated assessment model advancements"
+    funder: Horizon Europe
+    role: Researcher
+    period: Jan. 2023 - Dec. 2026
+    details:
+      - Led the cost-of-capital study published in Nature Energy
+  - title: "ELEVATE: Enabling and leveraging climate action towards net-zero emissions"
+    funder: Horizon Europe
+    role: Researcher
+    period: Sep. 2022 - Aug. 2026
+    details:
+      - Multi-model study of fossil tariffs and green industrial policy
+
+teaching:
+  - course: Environmental Economics
+    institution: Politecnico di Milano
+    role: Adjunct Professor
+    period: Spring 2026
+    details:
+      - "Full course responsibility: 5 CFU, 18 lectures (36 academic hours), approximately 170 undergraduate students; taught in Italian"
+      - Revised teaching materials and topic organisation; designed, marked, and graded examinations with teaching-assistant support
+  - course: Environmental Economics
+    institution: Politecnico di Milano
+    role: Teaching Assistant
+    period: Spring 2024, 2025
+    details:
+      - Lectures and exercise sessions (17 contact hours per academic year); undergraduate course taught in Italian
+      - Drafted and marked examination exercises; held office hours to discuss exam corrections
+
+supervision:
+  - period: 2021 - 2022
+    student: Adrien Hallard
+    role: MSc thesis co-advisor, Management Engineering
+    institution: Politecnico di Milano
+    thesis: "Sovereign rating: assessment with parsimonious models and link with climate change"
+    url: https://www.politesi.polimi.it/handle/10589/190791
+
+awards:
+  - year: "2023"
+    title: Secondment grant, GEOCEP (Horizon 2020 MSCA-RISE)
+    details: Global Excellence in Modeling Climate and Energy Policies; six months at Resources for the Future
+  - year: "2021"
+    title: Full PhD Scholarship
+    details: Politecnico di Milano, Department of Management, Economics, and Industrial Engineering (DIG)
+  - year: "2018"
+    title: Waseda Exchange Student Scholarship
+    details: Waseda University, Tokyo, Japan
+
+presentations:
+  invited:
+    - title: "Sovereigns on thinning ice: Debt sustainability, climate impacts, and adaptation"
+      events: "Workshop for Emerging Scholars: Advancing Climate Finance and Economics, Harvard University, Cambridge, MA, USA (Jul. 2026). Co-sponsored by E-Axes Forum, CFMRI, and Resources for the Future."
+      links: []
+    - title: "Reducing the Cost of Capital to Finance the Energy Transition in Developing Countries"
+      events: "RECONNECT webinar (Jun. 2025); ELEVATE webinar series (Jul. 2024). International audiences of 100+ professionals."
+      links:
+        - label: RECONNECT webinar
+          url: https://ddlnk.net/c/AQi8hgEQ7MyVBxiW7Lm9AiDjzZ-mAfEQ_GbN5YioaRsJmCwokFYaATJOdUP43vrwK4K_d80x
+        - label: ELEVATE webinar (YouTube)
+          url: https://www.youtube.com/watch?v=cIePJ0Va21Y&ab_channel=CMCCChannel
+    - title: "Integrated assessment models and climate finance: Transition risk"
+      events: "Deloitte Sustainability Seminars (remote, May 2023). 30+ Deloitte professionals."
+      links: []
+  contributed:
+    - title: "Sovereigns on thinning ice: Debt sustainability, climate impacts, and adaptation"
+      events: "IFORS 2026 (University of Vienna, Jul. 2026); DebtCon8 (Georgetown Law, Washington D.C., Oct. 2025); C.r.e.d.i.t. conference (Ca' Foscari University, Venice, Sep. 2025); EAERE 2025 (Norwegian School of Economics, Bergen, Jun. 2025)."
+    - title: "How You Use It Matters: Carbon Revenue Recycling and National Carbon Prices"
+      events: "8th International Conference on European Economics and Politics, KOF ETH Zurich (Jul. 2026)."
+    - title: "Reducing the Cost of Capital to Finance the Energy Transition in Developing Countries"
+      events: "WWCS 2024 (TU Berlin, Jun. 2024); ECEMP 2023 (remote, Oct. 2023); IAMC 15th Annual Meeting (College Park, MD, USA, Nov. 2022, early version)."
+    - title: "Seminar on my research"
+      events: "Friends of RFF, Resources for the Future, Washington D.C. (Sep. 2023)."
+
+service:
+  summary: Journal referee since 2023 (9 manuscripts across climate economics, energy, and policy journals).
+  journals:
+    - Ecological Economics
+    - Climate Policy
+    - Joule
+    - Nature Climate Change
+    - Earth's Future
+    - npj Climate Action
+    - Current Opinion in Environmental Sustainability
+    - iScience
+    - PLOS Climate
+
+earlierExperience:
+  - organization: European Investment Bank
+    location: Luxembourg
+    role: Trainee, Counterparty Management, Public Sector Division
+    period: Mar. - Jul. 2021
+    summary: Portfolio analysis, project monitoring, and credit counterparty reviews.
+  - organization: European Commission
+    location: Luxembourg
+    role: Intern, DG ECFIN
+    period: Sep. - Dec. 2019
+    summary: Coordination with the EIB, EBRD, and other international financial institutions; reviewed and summarised projects proposed for EIB financing.
+  - organization: UniCredit
+    location: Milano, Italy
+    role: Corporate and Investment Banking Marketing and Communication Intern
+    period: May - Oct. 2017
+    summary: Corporate and investment banking marketing and communication support.
+
+skills:
+  software:
+    - level: Advanced
+      items: R, GAMS, Excel
+    - level: Professional proficiency
+      items: Git, LaTeX
+    - level: Intermediate
+      items: KNIME, VBA
+    - level: Basic
+      items: Bash, Stata, Python
+  languages: Italian (native); English (fluent); French (intermediate).
+  training:
+    - "TI Economics Lectures, Tinbergen Institute, Amsterdam (2023): environmental economics"
+    - "ENGAGE/NAVIGATE Summer School, RFF-CMCC EIEE, Como (2023): integrated assessment modelling and climate macroeconomics"

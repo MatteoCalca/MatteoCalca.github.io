@@ -1,0 +1,194 @@
+---
+import '../styles/global.css';
+import { loadSiteConfig } from '../lib/data';
+import { withBase } from '../lib/urls';
+
+interface MetaTag {
+  name: string;
+  content: string;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  currentPath: string;
+  metaTags?: MetaTag[];
+}
+
+const site = loadSiteConfig();
+const { title, description = site.bio, currentPath, metaTags = [] } = Astro.props;
+
+const navItems = [
+  { label: 'Home', href: '/' },
+  { label: 'Research', href: '/research/' },
+  { label: 'Policy & Media', href: '/policy/' },
+  { label: 'CV', href: '/cv/' },
+];
+
+function isCurrent(itemHref: string, current: string): boolean {
+  if (itemHref === '/') return current === '/' || current === '';
+  return current.startsWith(itemHref);
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {metaTags.map((tag) => <meta name={tag.name} content={tag.content} />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="site-brand" href={withBase('/')}>
+          <span class="brand-name">{site.name}</span>
+        </a>
+        <nav aria-label="Primary navigation">
+          <ul class="nav-list">
+            {
+              navItems.map((item) => (
+                <li>
+                  <a
+                    href={withBase(item.href)}
+                    class="nav-link"
+                    aria-current={isCurrent(item.href, currentPath) ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-top">
+          <div>
+            <p class="footer-title">{site.name}</p>
+            <p class="small muted">
+              {site.affiliation} · {site.location}
+            </p>
+          </div>
+          <div class="inline-links">
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <a href={site.profiles.scholar} target="_blank" rel="noopener noreferrer">Google Scholar</a>
+            <a href={site.profiles.orcidUrl} target="_blank" rel="noopener noreferrer">
+              ORCID {site.profiles.orcid}
+            </a>
+            <a href={site.profiles.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href={site.profiles.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+        </div>
+        <p class="small subtle footer-note">
+          Website source code is MIT-licensed; research text, summaries, and figures remain All
+          Rights Reserved.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+    padding-block: var(--space-4);
+  }
+
+  .site-brand {
+    text-decoration: none;
+    color: var(--color-text);
+  }
+
+  .brand-name {
+    font-weight: 650;
+    font-size: var(--text-base);
+    letter-spacing: -0.01em;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding-block: var(--space-1);
+    text-decoration: none;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+  }
+
+  .nav-link:hover {
+    color: var(--color-text);
+  }
+
+  .nav-link[aria-current='page'] {
+    color: var(--color-text);
+    border-bottom-color: var(--color-accent);
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--color-border);
+    padding-block: var(--space-6);
+    margin-top: var(--space-7);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .footer-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .footer-title {
+    font-weight: 650;
+    margin-bottom: var(--space-1);
+  }
+
+  .footer-top p {
+    margin-bottom: 0;
+  }
+
+  .footer-note {
+    margin: 0;
+  }
+</style>

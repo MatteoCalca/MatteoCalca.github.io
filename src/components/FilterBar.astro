@@ -1,0 +1,174 @@
+---
+import type { Pillar } from '../lib/schemas';
+
+interface Props {
+  pillars: Pillar[];
+  totalCount: number;
+}
+
+const { pillars, totalCount } = Astro.props;
+---
+
+<section class="filter-bar" aria-label="Filter research" data-testid="filter-bar">
+  <div class="filter-pills" role="group" aria-label="Topic filters">
+    <button
+      type="button"
+      class="filter-tab"
+      data-filter-pillar=""
+      aria-pressed="true"
+      data-testid="pillar-filter-all"
+    >
+      All ({totalCount})
+    </button>
+    {
+      pillars.map((p) => (
+        <button
+          type="button"
+          class="filter-tab"
+          data-filter-pillar={p.id}
+          aria-pressed="false"
+          data-testid={`pillar-filter-${p.id}`}
+        >
+          {p.title}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="filter-controls">
+    <label class="search-field">
+      <span class="sr-only">Search research</span>
+      <input
+        type="search"
+        placeholder="Search titles, coauthors, models..."
+        data-testid="research-search"
+        data-filter-search
+      />
+    </label>
+
+    <label class="select-field">
+      <span class="sr-only">Filter by status</span>
+      <select data-testid="status-filter" data-filter-status>
+        <option value="">All statuses</option>
+        <option value="published">Published</option>
+        <option value="forthcoming">Forthcoming</option>
+        <option value="working-paper">Working paper</option>
+        <option value="in-progress">In progress</option>
+        <option value="policy-report">Policy report</option>
+      </select>
+    </label>
+
+    <label class="checkbox-field small">
+      <input type="checkbox" data-testid="lead-filter" data-filter-lead />
+      <span>Sole or first author</span>
+    </label>
+
+    <button type="button" class="reset-link small" data-testid="reset-filters" data-filter-reset>
+      Reset
+    </button>
+
+    <p class="small subtle results-summary" aria-live="polite" data-testid="results-count">
+      Showing {totalCount} of {totalCount} research items.
+    </p>
+  </div>
+</section>
+
+<style>
+  .filter-bar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .filter-tab {
+    min-height: 36px;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .filter-tab:hover {
+    border-color: var(--color-text);
+    color: var(--color-text);
+  }
+
+  .filter-tab[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+
+  .filter-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .search-field {
+    flex: 1 1 240px;
+    max-width: 360px;
+  }
+
+  .search-field input,
+  .select-field select {
+    width: 100%;
+    min-height: 38px;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: var(--text-sm);
+  }
+
+  .checkbox-field {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+
+  .checkbox-field input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-accent);
+  }
+
+  .reset-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    font-family: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .results-summary {
+    margin: 0 0 0 auto;
+  }
+
+  @media (max-width: 767px) {
+    .results-summary {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+</style>

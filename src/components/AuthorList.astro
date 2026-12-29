@@ -1,0 +1,107 @@
+---
+interface Props {
+  authors: string[];
+  authorNote?: string;
+  maxVisible?: number;
+}
+
+const { authors, authorNote, maxVisible = 6 } = Astro.props;
+const isLong = authors.length > maxVisible;
+const hasSelf = (name: string) => name.toLowerCase().includes('calcaterra');
+
+const previewAuthors = isLong
+  ? (() => {
+      const head = authors.slice(0, 4);
+      const selfIndex = authors.findIndex(hasSelf);
+      if (selfIndex >= 4) {
+        return [...head, '...', authors[selfIndex]];
+      }
+      return head;
+    })()
+  : authors;
+---
+
+<div class="author-list small">
+  {
+    !isLong ? (
+      <p class="author-line">
+        {authors.map((name, i) => (
+          <>
+            {hasSelf(name) ? <strong>{name}</strong> : name}
+            {i < authors.length - 1 ? ', ' : ''}
+          </>
+        ))}
+        {authorNote && <span class="muted"> ({authorNote})</span>}
+      </p>
+    ) : (
+      <details class="author-details">
+        <summary class="author-summary">
+          <span>
+            {previewAuthors.map((name, i) => (
+              <>
+                {hasSelf(name) ? <strong>{name}</strong> : name}
+                {i < previewAuthors.length - 1 ? ', ' : ''}
+              </>
+            ))}
+            {authorNote ? ` (${authorNote})` : ` et al. (${authors.length} authors)`}
+          </span>
+          <span class="author-toggle">Show all</span>
+        </summary>
+        <p class="author-full">
+          {authors.map((name, i) => (
+            <>
+              {hasSelf(name) ? <strong>{name}</strong> : name}
+              {i < authors.length - 1 ? ', ' : ''}
+            </>
+          ))}
+          {authorNote && <span class="muted"> ({authorNote})</span>}
+        </p>
+      </details>
+    )
+  }
+</div>
+
+<style>
+  .author-line,
+  .author-full {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .author-line strong,
+  .author-full strong,
+  .author-summary strong {
+    color: var(--color-text);
+  }
+
+  .author-summary {
+    cursor: pointer;
+    color: var(--color-text-muted);
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: baseline;
+  }
+
+  .author-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .author-toggle {
+    color: var(--color-accent);
+    text-decoration: underline;
+    font-size: var(--text-xs);
+  }
+
+  .author-details[open] .author-toggle {
+    display: none;
+  }
+
+  .author-full {
+    margin-top: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-surface-muted);
+    border-radius: var(--radius-sm);
+  }
+</style>

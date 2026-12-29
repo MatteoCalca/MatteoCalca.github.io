@@ -1,0 +1,83 @@
+---
+import { withBase } from '../lib/urls';
+
+interface Props {
+  bibtex: string;
+  slug: string;
+}
+
+const { bibtex, slug } = Astro.props;
+const bibUrl = withBase(`/research/${slug}.bib`);
+---
+
+<details class="bibtex-box" data-testid="bibtex-box">
+  <summary class="btn">Cite / BibTeX</summary>
+  <div class="bibtex-body">
+    <div class="bibtex-actions">
+      <button type="button" class="btn" data-copy-bibtex={bibtex} data-testid="copy-bibtex-btn">
+        Copy BibTeX
+      </button>
+      <a class="btn" href={bibUrl} download={`${slug}.bib`} data-testid="download-bibtex-link">
+        Download .bib
+      </a>
+    </div>
+    <pre class="bibtex-pre"><code>{bibtex}</code></pre>
+  </div>
+</details>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-bibtex]').forEach((btn) => {
+    if (btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copyBibtex ?? '';
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => {
+          btn.textContent = orig;
+        }, 1800);
+      } catch {
+        btn.textContent = 'Select text below';
+      }
+    });
+  });
+</script>
+
+<style>
+  .bibtex-box {
+    margin-top: var(--space-2);
+  }
+
+  .bibtex-box summary {
+    list-style: none;
+  }
+
+  .bibtex-box summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .bibtex-body {
+    margin-top: var(--space-3);
+    padding: var(--space-4);
+    background: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .bibtex-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+
+  .bibtex-pre {
+    margin: 0;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
+</style>

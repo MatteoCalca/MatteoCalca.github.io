@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import PaperCard from '../../components/PaperCard.astro';
+import ResearchMap from '../../components/ResearchMap.astro';
+import { loadPillars, loadSiteConfig } from '../../lib/data';
+import { getAllPublications } from '../../lib/publications';
+
+const site = loadSiteConfig();
+const pillars = loadPillars();
+const publications = await getAllPublications();
+---
+
+<BaseLayout
+  title={`Research | ${site.name}`}
+  description={`Interactive research map and complete publication explorer for ${site.name}.`}
+  currentPath="/research/"
+>
+  <section class="section">
+    <div class="container stack-md">
+      <div class="stack-xs">
+        <h1>Research</h1>
+        <p class="muted intro-copy">{site.mapIntro}</p>
+      </div>
+
+      <div class="explorer-layout" data-research-explorer-scope data-sync-url="1">
+        <div class="explorer-filters">
+          <FilterBar pillars={pillars} totalCount={publications.length} />
+        </div>
+
+        <div class="explorer-map">
+          <ResearchMap
+            publications={publications}
+            pillars={pillars}
+            collapseOnMobile={true}
+          />
+        </div>
+
+        <div class="explorer-list stack-md" aria-label="Publications list">
+          <h2 class="sr-only">Publications and working papers</h2>
+          <div class="empty-state" hidden data-testid="empty-results">
+            <p><strong>No matching research items.</strong></p>
+            <p class="muted small">
+              Try clearing a filter or searching by a coauthor surname, topic, or model name (such
+              as RICE50+, WITCH, or DSA).
+            </p>
+          </div>
+
+          <div class="editorial-list" data-testid="paper-list">
+            {publications.map((pub) => <PaperCard pub={pub} pillars={pillars} />)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro-copy {
+    max-width: var(--reading-max);
+    margin: 0;
+  }
+
+  .explorer-layout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .empty-state {
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .empty-state p:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 767px) {
+    .explorer-filters {
+      order: 1;
+    }
+
+    .explorer-list {
+      order: 2;
+    }
+
+    .explorer-map {
+      order: 3;
+    }
+  }
+</style>

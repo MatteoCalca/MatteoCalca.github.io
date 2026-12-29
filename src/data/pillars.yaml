@@ -1,0 +1,31 @@
+- id: climate-damages
+  title: Climate Damages
+  group: bill
+  axisCaption: Climate shapes who pays
+  subtitle: How warming strains public finances and widens income gaps.
+  colorVar: --color-pillar-damages
+  softColorVar: --color-pillar-damages-soft
+
+- id: energy-transition
+  title: Energy Transition
+  group: bill
+  axisCaption: Who pays shapes climate
+  subtitle: How financing and fiscal choices shape the pace and fairness of decarbonization.
+  colorVar: --color-pillar-transition
+  softColorVar: --color-pillar-transition-soft
+
+- id: public-debt
+  title: Public Debt
+  group: payer
+  axisCaption: Government budgets
+  subtitle: When governments absorb climate costs, can public finances bear it?
+  colorVar: --color-pillar-debt
+  softColorVar: --color-pillar-debt-soft
+
+- id: inequality
+  title: Inequality
+  group: payer
+  axisCaption: Rich and poor
+  subtitle: How climate burdens are shared within and across countries.
+  colorVar: --color-pillar-inequality
+  softColorVar: --color-pillar-inequality-soft

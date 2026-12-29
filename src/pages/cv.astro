@@ -1,0 +1,343 @@
+---
+import CvSection from '../components/CvSection.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadCvData, loadSiteConfig } from '../lib/data';
+import { getAllPublications } from '../lib/publications';
+import { withBase } from '../lib/urls';
+
+const site = loadSiteConfig();
+const cv = loadCvData();
+const publications = await getAllPublications();
+
+const jumpLinks = [
+  { id: 'appointments', label: 'Appointments' },
+  { id: 'education', label: 'Education' },
+  { id: 'grants', label: 'Projects & Grants' },
+  { id: 'teaching', label: 'Teaching' },
+  { id: 'presentations', label: 'Presentations' },
+  { id: 'awards', label: 'Awards' },
+  { id: 'service', label: 'Service' },
+  { id: 'earlier', label: 'Earlier Experience' },
+  { id: 'skills', label: 'Skills & Training' },
+];
+---
+
+<BaseLayout
+  title={`Curriculum Vitae | ${site.name}`}
+  description={`Academic curriculum vitae of ${site.name}, ${site.role} at Politecnico di Milano.`}
+  currentPath="/cv/"
+>
+  <section class="section">
+    <div class="container">
+      <div class="cv-content stack-md">
+      <div class="cv-top-row">
+        <div>
+          <h1>Curriculum Vitae</h1>
+          <p class="meta-line">
+            {site.name} · {site.role}, {site.affiliation} · Updated {cv.updated}
+          </p>
+        </div>
+
+        <div class="cv-actions">
+          {
+            site.cvPdf ? (
+              <a class="btn btn-primary" href={withBase(site.cvPdf)}>
+                Download CV (PDF)
+              </a>
+            ) : (
+              <a
+                class="btn btn-primary"
+                href={`mailto:${site.email}?subject=${encodeURIComponent('CV PDF request')}`}
+              >
+                Request PDF CV
+              </a>
+            )
+          }
+          <a class="small" href={withBase('/research/')}>
+            All {publications.length} research items
+          </a>
+        </div>
+      </div>
+
+      <nav class="inline-links jump-nav" aria-label="CV sections">
+        {jumpLinks.map((item) => <a href={`#${item.id}`}>{item.label}</a>)}
+      </nav>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="cv-content">
+    <CvSection id="appointments" title="Academic Appointments">
+      {
+        cv.appointments.map((item) => (
+          <div class="cv-row">
+            <div class="cv-period small subtle">{item.period}</div>
+            <div class="cv-detail">
+              <h3>{item.role}</h3>
+              <p class="meta-line">
+                {item.institution} · {item.location}
+              </p>
+              {item.details.length > 0 && (
+                <ul class="cv-bullets small">
+                  {item.details.map((d) => <li>{d}</li>)}
+                </ul>
+              )}
+            </div>
+          </div>
+        ))
+      }
+    </CvSection>
+
+    <CvSection id="education" title="Education">
+      {
+        cv.education.map((item) => (
+          <div class="cv-row">
+            <div class="cv-period small subtle">{item.period}</div>
+            <div class="cv-detail">
+              <h3>{item.degree}</h3>
+              <p class="meta-line">
+                {item.institution} · {item.location}
+              </p>
+              {item.details.length > 0 && (
+                <ul class="cv-bullets small">
+                  {item.details.map((d) => <li>{d}</li>)}
+                </ul>
+              )}
+            </div>
+          </div>
+        ))
+      }
+    </CvSection>
+
+    <CvSection id="grants" title="Research Projects & Grants">
+      {
+        cv.grants.map((item) => (
+          <div class="cv-row">
+            <div class="cv-period small subtle">{item.period}</div>
+            <div class="cv-detail">
+              <h3>{item.title}</h3>
+              <p class="meta-line">
+                {item.role} · {item.funder}
+              </p>
+              {item.details.length > 0 && (
+                <ul class="cv-bullets small">
+                  {item.details.map((d) => <li>{d}</li>)}
+                </ul>
+              )}
+            </div>
+          </div>
+        ))
+      }
+    </CvSection>
+
+    <CvSection id="teaching" title="Teaching Experience & Supervision">
+      {
+        cv.teaching.map((item) => (
+          <div class="cv-row">
+            <div class="cv-period small subtle">{item.period}</div>
+            <div class="cv-detail">
+              <h3>
+                {item.course} ({item.role})
+              </h3>
+              <p class="meta-line">{item.institution}</p>
+              <ul class="cv-bullets small">
+                {item.details.map((d) => <li>{d}</li>)}
+              </ul>
+            </div>
+          </div>
+        ))
+      }
+
+      {
+        cv.supervision.map((item) => (
+          <div class="cv-row">
+            <div class="cv-period small subtle">{item.period}</div>
+            <div class="cv-detail">
+              <h3>Thesis Supervision: {item.student}</h3>
+              <p class="meta-line">
+                {item.role} · {item.institution}
+              </p>
+              <p class="small">
+                <em>{item.thesis}</em>
+                {item.url && (
+                  <>
+                    {' '}
+                    (
+                    <a href={item.url} target="_blank" rel="noopener noreferrer">
+                      Thesis link
+                    </a>
+                    )
+                  </>
+                )}
+              </p>
+            </div>
+          </div>
+        ))
+      }
+    </CvSection>
+
+    <CvSection id="presentations" title="Presentations">
+      <div class="stack-sm">
+        <h3>Invited Talks &amp; Workshops</h3>
+        <ul class="cv-bullets">
+          {
+            cv.presentations.invited.map((talk) => (
+              <li>
+                <strong>{talk.title}.</strong> {talk.events}
+                {talk.links.length > 0 && (
+                  <span>
+                    {' '}
+                    (
+                    {talk.links.map((l, idx) => (
+                      <>
+                        <a href={l.url} target="_blank" rel="noopener noreferrer">
+                          {l.label}
+                        </a>
+                        {idx < talk.links.length - 1 ? '; ' : ''}
+                      </>
+                    ))}
+                    )
+                  </span>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="stack-sm">
+        <h3>Contributed Presentations</h3>
+        <ul class="cv-bullets">
+          {
+            cv.presentations.contributed.map((talk) => (
+              <li>
+                <strong>{talk.title}.</strong> {talk.events}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </CvSection>
+
+    <CvSection id="awards" title="Awards & Fellowships">
+      {
+        cv.awards.map((item) => (
+          <div class="cv-row">
+            <div class="cv-period small subtle">{item.year}</div>
+            <div class="cv-detail">
+              <h3>{item.title}</h3>
+              <p class="small muted">{item.details}</p>
+            </div>
+          </div>
+        ))
+      }
+    </CvSection>
+
+    <CvSection id="service" title="Academic Service">
+      <p>{cv.service.summary}</p>
+      <p class="small muted">
+        <strong>Journals refereed:</strong> {cv.service.journals.join('; ')}.
+      </p>
+    </CvSection>
+
+    <CvSection id="earlier" title="Earlier Professional Experience">
+      {
+        cv.earlierExperience.map((item) => (
+          <div class="cv-row">
+            <div class="cv-period small subtle">{item.period}</div>
+            <div class="cv-detail">
+              <h3>{item.role}</h3>
+              <p class="meta-line">
+                {item.organization} · {item.location}
+              </p>
+              <p class="small">{item.summary}</p>
+            </div>
+          </div>
+        ))
+      }
+    </CvSection>
+
+    <CvSection id="skills" title="Skills, Languages & Additional Training">
+      <div class="stack-sm">
+        <h3>Software</h3>
+        <ul class="cv-bullets small">
+          {
+            cv.skills.software.map((s) => (
+              <li>
+                <strong>{s.level}:</strong> {s.items}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <p class="small">
+        <strong>Languages:</strong> {cv.skills.languages}
+      </p>
+
+      <div class="stack-sm">
+        <h3>Additional Training</h3>
+        <ul class="cv-bullets small">
+          {cv.skills.training.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+    </CvSection>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .cv-content {
+    max-width: 900px;
+  }
+
+  .cv-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .cv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .cv-row {
+    display: grid;
+    grid-template-columns: 165px minmax(0, 1fr);
+    gap: var(--space-2) var(--space-5);
+    align-items: baseline;
+  }
+
+  .cv-period {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cv-detail h3 {
+    font-size: var(--text-base);
+    margin-bottom: var(--space-1);
+  }
+
+  .cv-detail p {
+    margin-bottom: var(--space-2);
+  }
+
+  .cv-bullets {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  @media (max-width: 680px) {
+    .cv-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

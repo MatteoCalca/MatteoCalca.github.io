@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PolicyCard from '../components/PolicyCard.astro';
+import { loadSiteConfig } from '../lib/data';
+import { getAllPublications } from '../lib/publications';
+import { extractPolicyItems } from '../lib/research';
+
+const site = loadSiteConfig();
+const publications = await getAllPublications();
+const allPolicy = extractPolicyItems(publications);
+
+const reportsAndBriefs = allPolicy.filter((i) =>
+  ['policy-report', 'working-paper', 'analysis', 'policy-brief', 'research-briefing'].includes(
+    i.kind,
+  ),
+);
+const toolsAndWebinars = allPolicy.filter((i) => ['data-explorer', 'webinar'].includes(i.kind));
+const press = allPolicy.filter((i) => i.kind === 'press');
+---
+
+<BaseLayout
+  title={`Policy & Media | ${site.name}`}
+  description="Policy reports, Bruegel analyses, interactive data tools, webinars, and media coverage."
+  currentPath="/policy/"
+>
+  <section class="section">
+    <div class="container stack-sm">
+      <h1>Policy &amp; Media</h1>
+      <p class="muted intro-copy">
+        Applied research reports, policy briefs, interactive data explorers, and selected media
+        coverage translating climate macro-finance work for public institutions and practitioners.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="briefs-heading">
+    <div class="container stack-md">
+      <h2 id="briefs-heading">Reports, policy briefs, and analyses</h2>
+      <div class="editorial-list">
+        {reportsAndBriefs.map((item) => <PolicyCard item={item} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="tools-heading">
+    <div class="container stack-md">
+      <h2 id="tools-heading">Interactive data tools and policy webinars</h2>
+      <div class="editorial-list">
+        {toolsAndWebinars.map((item) => <PolicyCard item={item} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="press-heading">
+    <div class="container stack-md">
+      <h2 id="press-heading">Selected media coverage</h2>
+      <div class="editorial-list">
+        {press.map((item) => <PolicyCard item={item} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro-copy {
+    max-width: var(--reading-max);
+    margin-bottom: 0;
+  }
+</style>

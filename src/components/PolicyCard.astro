@@ -1,0 +1,64 @@
+---
+import type { PolicyFeedItem } from '../lib/research';
+import { withBase } from '../lib/urls';
+
+interface Props {
+  item: PolicyFeedItem;
+}
+
+const { item } = Astro.props;
+const parentUrl = withBase(`/research/${item.parentId}/`);
+const meta = [item.kindLabel, item.outlet, item.date].filter(Boolean).join(' · ');
+---
+
+<article class="policy-row" data-testid="policy-card">
+  <h3 class="policy-title">
+    {
+      item.url ? (
+        <a href={item.url} target="_blank" rel="noopener noreferrer">
+          {item.title}
+        </a>
+      ) : (
+        item.title
+      )
+    }
+  </h3>
+  <p class="meta-line">{meta}</p>
+  <div class="inline-links">
+    {
+      item.url && (
+        <a href={item.url} target="_blank" rel="noopener noreferrer">
+          Open resource
+        </a>
+      )
+    }
+    <a href={parentUrl}>
+      {item.isStandaloneReport ? 'Full report record' : `Related paper: ${item.parentTitle}`}
+    </a>
+  </div>
+</article>
+
+<style>
+  .policy-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    max-width: 76ch;
+  }
+
+  .policy-title {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: 1.3;
+  }
+
+  .policy-title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .policy-title a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+</style>

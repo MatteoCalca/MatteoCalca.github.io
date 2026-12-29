@@ -1,0 +1,682 @@
+---
+import { buildResearchMapLayout } from '../lib/map-layout';
+import {
+  COMPANION_LABELS,
+  getRelatedRecords,
+  isLeadRole,
+  ROLE_LABELS,
+  STATUS_LABELS,
+  type PublicationRecord,
+} from '../lib/research';
+import type { Pillar } from '../lib/schemas';
+import { withBase } from '../lib/urls';
+
+interface Props {
+  publications: PublicationRecord[];
+  pillars: Pillar[];
+  defaultSelectedId?: string;
+  collapseOnMobile?: boolean;
+}
+
+const {
+  publications,
+  pillars,
+  defaultSelectedId = 'sovereigns-on-thinning-ice',
+  collapseOnMobile = false,
+} = Astro.props;
+
+const layout = buildResearchMapLayout(publications, pillars);
+const pillarById = new Map(pillars.map((p) => [p.id, p]));
+const defaultPub =
+  publications.find((p) => p.id === defaultSelectedId) ?? publications[0];
+
+const clientPayload = {
+  baseUrl: withBase('/'),
+  defaultSelectedId: defaultPub?.id ?? '',
+  pillars: Object.fromEntries(pillars.map((p) => [p.id, p.title])),
+  statusLabels: STATUS_LABELS,
+  roleLabels: ROLE_LABELS,
+  companionLabels: COMPANION_LABELS,
+  edges: layout.edges.map((e) => ({
+    id: e.id,
+    source: e.source,
+    target: e.target,
+    reason: e.reason,
+    kind: e.kind,
+  })),
+  publications: Object.fromEntries(
+    publications.map((pub) => [
+      pub.id,
+      {
+        id: pub.id,
+        title: pub.title,
+        shortTitle: pub.shortTitle,
+        authors: pub.authors,
+        authorNote: pub.authorNote ?? '',
+        role: pub.role,
+        isLead: isLeadRole(pub.role),
+        status: pub.status,
+        year: pub.year ?? null,
+        venue: pub.venue ?? '',
+        pillars: pub.pillars,
+        models: pub.models,
+        mapTag: pub.mapTag ?? '',
+        takeaway: pub.takeaway,
+        links: pub.links,
+        companions: pub.companions,
+        url: withBase(`/research/${pub.id}/`),
+        related: getRelatedRecords(publications, pub.id).map((r) => ({
+          id: r.id,
+          shortTitle: r.shortTitle,
+          title: r.title,
+          reason: r.reason,
+          url: withBase(`/research/${r.id}/`),
+        })),
+      },
+    ]),
+  ),
+};
+
+function defaultMetaLine(pub: PublicationRecord): string {
+  const shortAuthors =
+    pub.authors.length <= 5
+      ? pub.authors.join(', ')
+      : `${pub.authors.slice(0, 4).join(', ')} et al.`;
+  return [
+    shortAuthors,
+    pub.venue || STATUS_LABELS[pub.status],
+    isLeadRole(pub.role) ? ROLE_LABELS[pub.role] : '',
+    ...pub.pillars.map((pid) => pillarById.get(pid)?.title ?? pid),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+---
+
+<div
+  class:list={['research-map-shell', { 'collapse-mobile': collapseOnMobile }]}
+  data-research-map-root
+  data-testid="research-map-section"
+>
+  {
+    collapseOnMobile && (
+      <button
+        type="button"
+        class="btn mobile-map-toggle"
+        data-mobile-map-toggle
+        aria-expanded="false"
+      >
+        Show visual research map
+      </button>
+    )
+  }
+
+  <div class="map-stack" data-map-collapsible>
+    <div class="svg-frame">
+      <svg
+        class="research-svg"
+        viewBox={`0 0 ${layout.width} ${layout.height}`}
+        role="region"
+        aria-label="Interactive research map showing how climate damages shape who pays and how who pays shapes the energy transition"
+        data-testid="research-map-svg"
+      >
+        <defs>
+          <marker
+            id="lineage-arrow"
+            viewBox="0 0 10 10"
+            refX="8.5"
+            refY="5"
+            markerWidth="6.5"
+            markerHeight="6.5"
+            orient="auto"
+          >
+            <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="currentColor"></path>
+          </marker>
+        </defs>
+
+        <!-- Single whisper-faint center divider stopping cleanly above DICE -->
+        <g class="axis-rules" aria-hidden="true">
+          <line
+            x1={layout.axisLines.verticalX}
+            y1={layout.axisLines.verticalY1}
+            x2={layout.axisLines.verticalX}
+            y2={layout.axisLines.verticalY2}
+            class="axis-line"
+          />
+        </g>
+
+        <!-- Column headers -->
+        {
+          layout.colHeaders.map((col) => (
+            <g
+              class="map-header-group"
+              role="button"
+              tabindex="0"
+              data-map-pillar-header={col.id}
+              aria-label={`Filter by ${col.title}: ${col.caption}`}
+            >
+              <rect x={col.x - 8} y={col.y - 18} width="320" height="54" fill="transparent" />
+              <text x={col.x} y={col.y} class="axis-caption">
+                {col.caption}
+              </text>
+              <text x={col.x} y={col.y + 24} class="axis-title">
+                {col.title}
+              </text>
+            </g>
+          ))
+        }
+
+        <!-- Row headers -->
+        {
+          layout.rowHeaders.map((row) => (
+            <g
+              class:list={['map-header-group', { 'is-static': !row.filterable }]}
+              role={row.filterable ? 'button' : undefined}
+              tabindex={row.filterable ? '0' : undefined}
+              data-map-pillar-header={row.filterable ? row.id : undefined}
+              aria-label={row.filterable ? `Filter by ${row.title}: ${row.caption}` : undefined}
+            >
+              {row.filterable && (
+                <rect x={row.x - 4} y={row.y - 20} width="164" height="52" fill="transparent" />
+              )}
+              <text x={row.x} y={row.y} class:list={['axis-title', { 'is-quiet': !row.filterable }]}>
+                {row.title}
+              </text>
+              <text x={row.x} y={row.y + 19} class="axis-caption">
+                {row.caption}
+              </text>
+            </g>
+          ))
+        }
+
+        <!-- Lineage edges (visible at rest) and optional related edges (on focus) -->
+        <g class="edges-layer" aria-hidden="true">
+          {
+            layout.edges.map((edge) => (
+              <path
+                d={edge.path}
+                class:list={['map-edge', `edge-${edge.kind}`]}
+                data-edge-id={edge.id}
+                data-edge-kind={edge.kind}
+                data-source={edge.source}
+                data-target={edge.target}
+                marker-end={edge.kind === 'lineage' ? 'url(#lineage-arrow)' : undefined}
+              />
+            ))
+          }
+        </g>
+
+        <!-- Landmark (featured) and satellite nodes -->
+        <g class="nodes-layer">
+          {
+            layout.nodes.map((node) => (
+              <g
+                class:list={[
+                  'map-node',
+                  `status-${node.status}`,
+                  {
+                    'is-featured': node.isFeatured,
+                    'is-satellite': !node.isFeatured,
+                    'is-lead': node.isLead,
+                    'is-consortium': node.role === 'consortium',
+                  },
+                ]}
+                role="button"
+                tabindex="0"
+                aria-pressed="false"
+                aria-label={`${node.shortTitle} (${node.subtitle})`}
+                data-testid="map-node"
+                data-node-id={node.id}
+                data-pillars={node.pillars.join(',')}
+                data-status={node.status}
+                data-lead={node.isLead ? '1' : '0'}
+              >
+                <rect
+                  x={node.hitX}
+                  y={node.hitY}
+                  width={node.hitW}
+                  height={node.hitH}
+                  fill="transparent"
+                  class="node-hit"
+                />
+                <circle
+                  cx={node.cx}
+                  cy={node.cy}
+                  r={node.radius + 5}
+                  class="node-ring"
+                />
+                <circle
+                  cx={node.cx}
+                  cy={node.cy}
+                  r={node.radius}
+                  class="node-dot"
+                />
+                <text x={node.labelX} y={node.labelY} class="node-title">
+                  {node.shortTitle}
+                </text>
+                <text x={node.labelX} y={node.labelY + 17} class="node-sub">
+                  {node.subtitle}
+                </text>
+              </g>
+            ))
+          }
+        </g>
+      </svg>
+    </div>
+
+    <div class="map-legend small subtle" aria-label="Map legend">
+      <span><i class="dot dot-featured"></i> Flagship work</span>
+      <span><i class="dot dot-lead"></i> Filled: sole or first author</span>
+      <span><i class="dot dot-coauthor"></i> Hollow: coauthor</span>
+      <span><i class="line-sample"></i> Research lineage</span>
+      <span class="legend-tip">Click any paper to inspect links and policy outputs.</span>
+    </div>
+
+    <!-- Minimal at rest; expands Connected Research and Policy & Media on click -->
+    <aside
+      class="map-detail-strip"
+      aria-live="polite"
+      aria-label="Selected paper details"
+      data-testid="map-detail-panel"
+      data-map-detail
+    >
+      {
+        defaultPub && (
+          <div class="detail-rest">
+            <h3 class="detail-title">
+              <a href={withBase(`/research/${defaultPub.id}/`)}>{defaultPub.title}</a>
+            </h3>
+            <p class="meta-line">{defaultMetaLine(defaultPub)}</p>
+            <p class="detail-takeaway">{defaultPub.takeaway}</p>
+            <div class="inline-links detail-actions">
+              <a
+                href={withBase(`/research/${defaultPub.id}/`)}
+                data-testid="detail-open-paper"
+              >
+                Full page &amp; BibTeX
+              </a>
+              {defaultPub.links.doi && (
+                <a href={defaultPub.links.doi} target="_blank" rel="noopener noreferrer">
+                  DOI
+                </a>
+              )}
+              {defaultPub.links.ssrn && (
+                <a href={defaultPub.links.ssrn} target="_blank" rel="noopener noreferrer">
+                  SSRN
+                </a>
+              )}
+              <span class="subtle">Click a paper above to inspect its connected work.</span>
+            </div>
+          </div>
+        )
+      }
+    </aside>
+  </div>
+
+  <script
+    type="application/json"
+    data-research-map-data
+    set:html={JSON.stringify(clientPayload)}
+  />
+</div>
+
+<script>
+  import { initResearchExplorers } from '../scripts/research-explorer';
+  initResearchExplorers();
+</script>
+
+<style>
+  .research-map-shell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .mobile-map-toggle {
+    display: none;
+    align-self: flex-start;
+  }
+
+  .map-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .svg-frame {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--map-canvas-bg);
+  }
+
+  .research-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .axis-line {
+    stroke: var(--map-axis-rule);
+    stroke-width: 1;
+    opacity: 0.7;
+  }
+
+  .map-header-group {
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  .map-header-group.is-static {
+    cursor: default;
+  }
+
+  .map-node:focus:not(:focus-visible),
+  .map-header-group:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .axis-caption {
+    font-size: 12.5px;
+    fill: var(--color-text-subtle);
+    font-weight: 500;
+  }
+
+  .axis-title {
+    font-size: 17px;
+    font-weight: 650;
+    fill: var(--color-text);
+  }
+
+  .axis-title.is-quiet {
+    font-size: 14.5px;
+    fill: var(--color-text-muted);
+  }
+
+  .map-header-group:hover:not(.is-static) .axis-title,
+  .map-header-group.is-active-filter .axis-title,
+  .map-header-group.is-active-filter .axis-caption {
+    fill: var(--color-accent);
+  }
+
+  /* Edges */
+  .map-edge {
+    fill: none;
+    transition: opacity 0.16s ease, stroke 0.16s ease, stroke-width 0.16s ease;
+  }
+
+  .edge-lineage {
+    stroke: var(--map-edge-default);
+    color: var(--map-edge-default);
+    stroke-width: 1.5;
+    opacity: 0.7;
+  }
+
+  .edge-related {
+    stroke: var(--map-edge-secondary);
+    color: var(--map-edge-secondary);
+    stroke-width: 1.25;
+    stroke-dasharray: 4 4;
+    opacity: 0;
+  }
+
+  .map-edge.is-highlighted {
+    stroke: var(--map-edge-active);
+    color: var(--map-edge-active);
+    stroke-width: 2;
+    opacity: 1;
+  }
+
+  .edge-related.is-highlighted {
+    stroke: var(--map-edge-active);
+    stroke-width: 1.4;
+    opacity: 0.72;
+  }
+
+  .map-edge.is-dimmed {
+    opacity: 0.12;
+  }
+
+  .edge-related.is-dimmed {
+    opacity: 0;
+  }
+
+  /* Nodes: landmark flagships vs quiet satellites */
+  .map-node {
+    cursor: pointer;
+    transition: opacity 0.16s ease;
+  }
+
+  .node-ring {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 1.75;
+    transition: stroke 0.15s ease;
+  }
+
+  .node-dot {
+    fill: var(--map-node-coauthor-fill);
+    stroke: var(--map-node-stroke);
+    stroke-width: 1.8;
+    transition: fill 0.15s ease, stroke 0.15s ease;
+  }
+
+  .map-node.is-lead .node-dot {
+    fill: var(--map-node-lead-fill);
+  }
+
+  .map-node.is-consortium .node-dot {
+    stroke: var(--map-node-muted);
+    stroke-width: 1.4;
+  }
+
+  .node-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    fill: var(--color-text);
+    transition: fill 0.15s ease;
+  }
+
+  .map-node.is-satellite .node-title {
+    font-size: 13.5px;
+    font-weight: 450;
+    fill: #3d434a;
+  }
+
+  .map-node.is-consortium .node-title {
+    fill: var(--color-text-muted);
+  }
+
+  .node-sub {
+    font-size: 12px;
+    fill: var(--color-text-subtle);
+    transition: opacity 0.15s ease;
+  }
+
+  /* Cut resting text clutter: hide subtitles on the 9 satellites until hover, focus, or selection */
+  .map-node.is-satellite .node-sub {
+    opacity: 0;
+  }
+
+  .map-node.is-satellite:hover .node-sub,
+  .map-node.is-satellite:focus-visible .node-sub,
+  .map-node.is-satellite.is-selected .node-sub {
+    opacity: 1;
+  }
+
+  .map-node:hover .node-title {
+    fill: var(--color-accent);
+  }
+
+  .map-node:hover .node-dot {
+    stroke: var(--color-accent);
+  }
+
+  .map-node.is-selected .node-ring {
+    stroke: var(--map-node-active);
+  }
+
+  .map-node.is-selected .node-dot {
+    stroke: var(--map-node-active);
+  }
+
+  .map-node.is-selected.is-lead .node-dot {
+    fill: var(--map-node-active);
+  }
+
+  .map-node.is-selected .node-title {
+    fill: var(--map-node-active);
+    font-weight: 600;
+  }
+
+  .map-node.is-dimmed {
+    opacity: 0.28;
+  }
+
+  .map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    padding-top: var(--space-1);
+  }
+
+  .map-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-tip {
+    margin-left: auto;
+  }
+
+  .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1.6px solid var(--color-text);
+  }
+
+  .dot-featured {
+    width: 13px;
+    height: 13px;
+    background: var(--color-text);
+  }
+
+  .dot-lead {
+    background: var(--color-text);
+  }
+
+  .dot-coauthor {
+    background: var(--color-bg);
+  }
+
+  .line-sample {
+    display: inline-block;
+    width: 18px;
+    height: 2px;
+    background: var(--map-edge-default);
+  }
+
+  /* Compact borderless inspection strip below the map */
+  .map-detail-strip {
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-5);
+    min-height: 128px;
+  }
+
+  .map-detail-strip :global(.detail-rest) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-width: 76ch;
+  }
+
+  .map-detail-strip :global(.detail-grid) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+    gap: var(--space-4) var(--space-6);
+    align-items: start;
+  }
+
+  .map-detail-strip :global(.detail-primary) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .map-detail-strip :global(.detail-title) {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: 1.3;
+  }
+
+  .map-detail-strip :global(.detail-title a) {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .map-detail-strip :global(.detail-title a:hover) {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  .map-detail-strip :global(.detail-takeaway) {
+    margin: var(--space-1) 0 0;
+  }
+
+  .map-detail-strip :global(.detail-actions) {
+    margin-top: var(--space-1);
+  }
+
+  .map-detail-strip :global(.detail-secondary) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .map-detail-strip :global(.detail-list) {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .map-detail-strip :global(.related-jump-btn) {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .map-detail-strip :global(.related-jump-btn:hover) {
+    color: var(--color-accent-hover);
+  }
+
+  @media (max-width: 900px) {
+    .map-detail-strip :global(.detail-grid) {
+      grid-template-columns: 1fr;
+    }
+
+    .legend-tip {
+      margin-left: 0;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .collapse-mobile .mobile-map-toggle {
+      display: inline-flex;
+    }
+
+    .collapse-mobile:not(.is-mobile-open) [data-map-collapsible] {
+      display: none;
+    }
+  }
+</style>

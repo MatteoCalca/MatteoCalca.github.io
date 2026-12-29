@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PaperCard from '../components/PaperCard.astro';
+import ResearchMap from '../components/ResearchMap.astro';
+import { loadPillars, loadSiteConfig } from '../lib/data';
+import { getAllPublications } from '../lib/publications';
+import { withBase } from '../lib/urls';
+
+const site = loadSiteConfig();
+const pillars = loadPillars();
+const publications = await getAllPublications();
+const featured = publications.filter((p) => p.featured);
+---
+
+<BaseLayout title={`${site.name} | ${site.role}`} description={site.bio} currentPath="/">
+  <section class="section hero-section">
+    <div class="container">
+      <div class="hero-copy stack-md">
+        <p class="meta-line">
+          {site.role} · {site.affiliation} · {site.location}
+        </p>
+        <h1 class="hero-headline">{site.headline}</h1>
+        <p class="hero-bio">{site.bio}</p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={withBase('/research/')}>Explore research</a>
+          <div class="inline-links">
+            <a href={withBase('/cv/')}>Curriculum Vitae</a>
+            <a href={`mailto:${site.email}`}>Email</a>
+            <a href={site.profiles.scholar} target="_blank" rel="noopener noreferrer">Google Scholar</a>
+            <a href={site.profiles.orcidUrl} target="_blank" rel="noopener noreferrer">ORCID</a>
+            <a href={site.profiles.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          </div>
+        </div>
+
+        {site.statusNotice && <p class="small subtle status-note">{site.statusNotice}</p>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="map-heading">
+    <div class="container stack-md">
+      <div class="section-head">
+        <div class="stack-xs">
+          <h2 id="map-heading">{site.mapTitle}</h2>
+          <p class="muted intro-copy">{site.mapIntro}</p>
+        </div>
+        <a class="small" href={withBase('/research/')} data-map-explore-link data-testid="map-explore-link">
+          Search and filter all {publications.length} items
+        </a>
+      </div>
+
+      <ResearchMap
+        publications={publications}
+        pillars={pillars}
+        collapseOnMobile={true}
+      />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="highlights-heading">
+    <div class="container stack-md">
+      <div class="section-head">
+        <h2 id="highlights-heading">Selected work</h2>
+        <a class="small" href={withBase('/research/')}>View all {publications.length} items</a>
+      </div>
+
+      <div class="editorial-list">
+        {featured.map((pub) => <PaperCard pub={pub} pillars={pillars} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section compact-links-section">
+    <div class="container stack-sm">
+      <p class="small muted">
+        <strong>Policy &amp; Media:</strong>{' '}
+        <a href={withBase('/policy/')}>
+          Deloitte Climate Risk in Italy report, Bruegel analyses, Loss and Damage Data Explorer,
+          and press coverage
+        </a>
+      </p>
+      <p class="small muted">
+        <strong>Academic CV:</strong>{' '}
+        <a href={withBase('/cv/')}>
+          Appointments, Horizon Europe projects, Environmental Economics teaching, talks, and full
+          background
+        </a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-copy {
+    max-width: var(--reading-max);
+  }
+
+  .hero-headline {
+    margin: 0;
+  }
+
+  .hero-bio {
+    font-size: var(--text-lg);
+    margin: 0;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .status-note {
+    margin: 0;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .section-head h2 {
+    margin-bottom: 0;
+  }
+
+  .intro-copy {
+    max-width: var(--reading-max);
+    margin: 0;
+  }
+
+  .compact-links-section {
+    padding-block: var(--space-6);
+  }
+
+  .compact-links-section p {
+    margin: 0;
+  }
+</style>
